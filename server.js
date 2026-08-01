@@ -3,7 +3,7 @@ const express = require("express");
 const routes = require("./routes");
 const cors = require("cors");
 
-const port = process.env.APP_PORT;
+const port = process.env.APP_PORT || 3000;
 const app = express();
 app.use(cors());
 
@@ -14,6 +14,9 @@ app.use(express.static("public"));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+app.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 
 routes(app);
 
