@@ -2,9 +2,6 @@ const { User, Order, Product } = require("../models");
 const _ = require("lodash");
 
 module.exports = async () => {
-  await User.sync();
-  await Order.sync();
-
   const users = await User.findAll();
   const products = await Product.findAll();
 

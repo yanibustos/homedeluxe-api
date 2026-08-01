@@ -3,9 +3,6 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 
 async function userSeeder() {
-  await User.sync({ force: true });
-  console.log("Se restablecieron las tablas de usuarios");
-
   const hashedPassword = await bcrypt.hash("password123", 10);
 
   const newUsers = [

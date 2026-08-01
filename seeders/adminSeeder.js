@@ -2,9 +2,6 @@ const bcrypt = require("bcryptjs");
 const Admin = require("../models/Admin");
 
 async function adminSeeders() {
-  await Admin.sync({ force: true });
-  console.log("Se restablecieron las tablas de admin");
-
   const hashedPassword = await bcrypt.hash("password123", 10);
 
   const newAdmins = [

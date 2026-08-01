@@ -1,9 +1,6 @@
 const { Product, Category } = require("../models");
 
 async function categorySeeder() {
-  await Category.sync({ force: true });
-  console.log("Se restablecieron las tablas de categoria");
-
   const newCategory = [
     {
       name: "Sofas and armchairs",

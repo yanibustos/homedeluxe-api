@@ -11,7 +11,7 @@ Order.init(
     },
 
     items: {
-      type: DataTypes.JSONB,
+      type: DataTypes.JSON,
       defaultValue: [],
     },
 

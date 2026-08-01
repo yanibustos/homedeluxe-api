@@ -2,9 +2,6 @@ const { Category } = require("../models");
 const Product = require("../models/Product");
 
 async function productSeeder() {
-  await Product.sync({ force: true });
-  console.log("Se restablecieron las tablas de producto");
-
   const categories = [
     "Outdoor",
     "Kitchen",
