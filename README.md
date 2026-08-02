@@ -18,6 +18,8 @@ Successful login responses preserve the account fields and include an `accessTok
 
 Only the `user` and `admin` roles are supported. All `/admin` routes require a valid token with `role: "admin"`. Missing or invalid authentication returns `401`; authenticated requests with a missing, unknown, or disallowed role return `403`.
 
+Administrators can manage administrators, categories, orders, products, and users. Product and category reads remain public, but their create, edit, update, and delete routes require the `admin` role. Existing authenticated `user` and `admin` access is preserved for order and user routes; resource ownership checks are not part of this role contract.
+
 Tokens issued before this role claim was introduced do not grant role-based access. Users and administrators must log in again to receive a compatible token.
 
 ## ⚙️ Key Features

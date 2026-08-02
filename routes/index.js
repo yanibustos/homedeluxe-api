@@ -14,7 +14,7 @@ module.exports = (app) => {
 
   app.use(checkJwt({ secret: process.env.JWT_SECRET, algorithms: ["HS256"] }));
 
-  app.use("/users", userRoutes);
-  app.use("/orders", orderRoutes);
+  app.use("/users", requireRole("user", "admin"), userRoutes);
+  app.use("/orders", requireRole("user", "admin"), orderRoutes);
   app.use("/admin", requireRole("admin"), adminRoutes);
 };
