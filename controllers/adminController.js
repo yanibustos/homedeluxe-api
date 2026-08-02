@@ -6,6 +6,11 @@ const { createClient } = require("@supabase/supabase-js");
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 const fs = require("fs");
 
+function withoutPassword(admin) {
+  const { password, ...adminData } = admin.toJSON();
+  return adminData;
+}
+
 const adminController = {
   index: async (req, res) => {
     try {
@@ -57,7 +62,10 @@ const adminController = {
         password: hashedPassword,
       });
 
-      return res.status(201).json({ msg: "Admin created successfully", admin });
+      return res.status(201).json({
+        msg: "Admin created successfully",
+        admin: withoutPassword(admin),
+      });
     } catch (error) {
       console.error("Error creating admin:", error);
       res.status(500).json({ msg: error.message });
@@ -124,7 +132,7 @@ const adminController = {
             }
           }
         }
-        return res.json(updatedAdmin);
+        return res.json(withoutPassword(updatedAdmin));
       });
     } catch (error) {
       return res.status(500).json({ msg: error.message });
