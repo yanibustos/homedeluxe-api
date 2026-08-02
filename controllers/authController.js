@@ -22,7 +22,7 @@ async function getToken(req, res) {
       return res.status(401).json({ msg: "Invalid Credentials" });
     }
 
-    const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET);
+    const token = jwt.sign({ sub: user.id, role: "user" }, process.env.JWT_SECRET);
     const { password, ...userData } = user.toJSON();
 
     return res.status(200).json({ accessToken: token, ...userData });
@@ -48,7 +48,7 @@ async function getAdminToken(req, res) {
       return res.status(401).json({ msg: "Invalid Credentials" });
     }
 
-    const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET);
+    const token = jwt.sign({ sub: user.id, role: "admin" }, process.env.JWT_SECRET);
     const { password, ...userData } = user.toJSON();
 
     return res.status(200).json({ accessToken: token, ...userData });

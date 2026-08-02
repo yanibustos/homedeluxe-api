@@ -9,6 +9,17 @@
 
 Handles all data and logic related to users, authentication, products, orders, categories and admin functionality.
 
+## 🔐 Authentication and Roles
+
+Successful login responses preserve the account fields and include an `accessToken` JWT. The verified token payload identifies both the account ID and account type:
+
+- `POST /tokens` issues `{ sub: user.id, role: "user" }`.
+- `POST /tokens/admin` issues `{ sub: admin.id, role: "admin" }`.
+
+Only the `user` and `admin` roles are supported. All `/admin` routes require a valid token with `role: "admin"`. Missing or invalid authentication returns `401`; authenticated requests with a missing, unknown, or disallowed role return `403`.
+
+Tokens issued before this role claim was introduced do not grant role-based access. Users and administrators must log in again to receive a compatible token.
+
 ## ⚙️ Key Features
 
 - 🔐 JWT authentication for users and admins
@@ -24,7 +35,7 @@ Handles all data and logic related to users, authentication, products, orders, c
 ## 🛠️ Future Improvements
 
 - ✅ Add pagination and sorting to API responses
-- 🧠 Add user role-based permissions middleware
+- ✅ Add user role-based permissions middleware
 - 📄 Generate invoices as downloadable PDFs
 - 💟 Add wishlist functionality
 - 🧹 Clean up and review code

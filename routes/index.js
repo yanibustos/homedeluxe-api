@@ -5,6 +5,7 @@ const orderRoutes = require("./orderRoutes");
 const adminRoutes = require("./adminRoutes");
 const categoryRoutes = require("./categoryRoutes");
 const { expressjwt: checkJwt } = require("express-jwt");
+const requireRole = require("../middleware/requireRole");
 
 module.exports = (app) => {
   app.use("/", authRoutes);
@@ -15,5 +16,5 @@ module.exports = (app) => {
 
   app.use("/users", userRoutes);
   app.use("/orders", orderRoutes);
-  app.use("/admin", adminRoutes);
+  app.use("/admin", requireRole("admin"), adminRoutes);
 };
