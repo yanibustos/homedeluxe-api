@@ -35,6 +35,10 @@ const orderController = {
         return res.status(404).json({ msg: "Order not found" });
       }
 
+      if (req.auth.role === "user" && String(order.userId) !== String(req.auth.sub)) {
+        return res.status(403).json({ msg: "Forbidden" });
+      }
+
       return res.status(200).json({ order });
     } catch (error) {
       return res.status(500).json({ msg: error.message });
@@ -45,7 +49,8 @@ const orderController = {
 
   store: async (req, res) => {
     try {
-      const { userId, items, shippingAddress, paymentMethod } = req.body;
+      const { items, shippingAddress, paymentMethod } = req.body;
+      const userId = req.auth.role === "user" ? req.auth.sub : req.body.userId;
 
       if (!userId || !items || items.length === 0) {
         return res.status(400).json({ msg: "Invalid data" });
@@ -99,11 +104,46 @@ const orderController = {
     }
   },
 
-  edit: async (req, res) => {},
+  edit: async (req, res) => orderController.show(req, res),
 
-  update: async (req, res) => {},
+  update: async (req, res) => {
+    try {
+      const order = await Order.findByPk(req.params.id);
+      if (!order) {
+        return res.status(404).json({ msg: "Order not found" });
+      }
 
-  destroy: async (req, res) => {},
+      const allowedFields = ["userId", "items", "shippingAddress", "paymentMethod", "status"];
+      const changes = Object.fromEntries(
+        allowedFields
+          .filter((field) => Object.prototype.hasOwnProperty.call(req.body, field))
+          .map((field) => [field, req.body[field]]),
+      );
+
+      if (Object.keys(changes).length === 0) {
+        return res.status(400).json({ msg: "No valid order fields provided" });
+      }
+
+      await order.update(changes);
+      return res.status(200).json({ msg: "Order updated successfully", order });
+    } catch (error) {
+      return res.status(500).json({ msg: error.message });
+    }
+  },
+
+  destroy: async (req, res) => {
+    try {
+      const order = await Order.findByPk(req.params.id);
+      if (!order) {
+        return res.status(404).json({ msg: "Order not found" });
+      }
+
+      await order.destroy();
+      return res.status(200).json({ msg: "Order deleted successfully" });
+    } catch (error) {
+      return res.status(500).json({ msg: error.message });
+    }
+  },
 };
 
 module.exports = orderController;

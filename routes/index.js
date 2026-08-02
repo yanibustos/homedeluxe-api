@@ -5,6 +5,7 @@ const orderRoutes = require("./orderRoutes");
 const adminRoutes = require("./adminRoutes");
 const categoryRoutes = require("./categoryRoutes");
 const { expressjwt: checkJwt } = require("express-jwt");
+const requireRole = require("../middleware/requireRole");
 
 module.exports = (app) => {
   app.use("/", authRoutes);
@@ -13,7 +14,7 @@ module.exports = (app) => {
 
   app.use(checkJwt({ secret: process.env.JWT_SECRET, algorithms: ["HS256"] }));
 
-  app.use("/users", userRoutes);
-  app.use("/orders", orderRoutes);
-  app.use("/admin", adminRoutes);
+  app.use("/users", requireRole("user", "admin"), userRoutes);
+  app.use("/orders", requireRole("user", "admin"), orderRoutes);
+  app.use("/admin", requireRole("admin"), adminRoutes);
 };

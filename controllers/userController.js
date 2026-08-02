@@ -6,6 +6,11 @@ const { createClient } = require("@supabase/supabase-js");
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 const fs = require("fs");
 
+function withoutPassword(user) {
+  const { password, ...userData } = user.toJSON();
+  return userData;
+}
+
 const userController = {
   index: async (req, res) => {
     try {
@@ -50,7 +55,10 @@ const userController = {
 
       const user = await User.create({ firstname, lastname, email, password: hashedPassword });
 
-      return res.status(201).json({ msg: "User created successfully", user });
+      return res.status(201).json({
+        msg: "User created successfully",
+        user: withoutPassword(user),
+      });
     } catch (error) {
       console.error("Error creating user:", error);
       res.status(500).json({ msg: error.message });
@@ -58,10 +66,19 @@ const userController = {
   },
 
   edit: async (req, res) => {
-    const { firstname, lastname, email } = req.body;
-    const { id } = req.params;
-    const user = await User.findOne(id, firstname, lastname, email);
-    return res.render("editUser", { user });
+    try {
+      const user = await User.findByPk(req.params.id, {
+        attributes: { exclude: ["password"] },
+      });
+
+      if (!user) {
+        return res.status(404).json({ msg: "User not found" });
+      }
+
+      return res.render("editUser", { user });
+    } catch (error) {
+      return res.status(500).json({ msg: error.message });
+    }
   },
 
   update: async (req, res) => {
@@ -130,7 +147,7 @@ const userController = {
             }
           }
         }
-        return res.json(updatedUser);
+        return res.json(withoutPassword(updatedUser));
       });
     } catch (error) {
       return res.status(500).json({ msg: error.message });
